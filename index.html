@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>For အသေးလေး</title>
+    <style>
+        :root { color-scheme: light !important; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #ffe6eb !important;
+            color: #d63384 !important;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        .container {
+            text-align: center;
+            background: #ffffff !important;
+            padding: 30px 20px;
+            border-radius: 24px;
+            box-shadow: 0 12px 28px rgba(214, 51, 132, 0.2);
+            max-width: 360px;
+            width: 85%;
+            position: relative;
+            border: 2px solid #ffb3c6;
+        }
+        h2 { font-size: 22px; font-weight: bold; margin-bottom: 20px; min-height: 50px; line-height: 1.5; }
+        .gif-container { width: 140px; height: 140px; margin: 0 auto 20px auto; }
+        .gif-container img { width: 100%; height: 100%; object-fit: contain; }
+        .btn-container { display: flex; justify-content: center; align-items: center; gap: 15px; height: 80px; position: relative; }
+        button { padding: 12px 20px; font-size: 16px; border: none; border-radius: 50px; cursor: pointer; font-weight: bold; transition: all 0.2s ease; }
+        #yesBtn { background-color: #28a745 !important; color: #ffffff !important; }
+        #noBtn { background-color: #dc3545 !important; color: #ffffff !important; }
+        .footer-text { font-size: 12px; margin-top: 20px; color: #ff85a2 !important; font-style: italic; }
+        
+        /* Floating logic for NO button */
+        #noBtn.runaway { position: fixed; z-index: 999; }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="mainCard">
+        <div class="gif-container">
+            <img id="mainGif" src="https://media.tenor.com/w8N6b956Z_MAAAAi/cute-cat.gif" alt="Cat asking">
+        </div>
+        <h2 id="questionText">အသေးလေးရေချစ်လား? ❤️</h2>
+        
+        <div class="btn-container" id="btnContainer">
+            <button id="yesBtn" onclick="nextStep()">YES</button>
+            <button id="noBtn" onclick="shrinkNo()">NO</button>
+        </div>
+        
+        <p class="footer-text" id="footerText" style="display:none;">အသေးလေးသူငယ်ချင်းတွေရီမနေနဲ့နော်</p>
+    </div>
+
+    <script>
+        const questionText = document.getElementById('questionText');
+        const mainGif = document.getElementById('mainGif');
+        const yesBtn = document.getElementById('yesBtn');
+        const noBtn = document.getElementById('noBtn');
+        const footerText = document.getElementById('footerText');
+        
+        let step = 1;
+        let noScale = 1.0;
+
+        // Step 1: NO shrinks
+        function shrinkNo() {
+            if (step === 1) {
+                noScale -= 0.15;
+                if (noScale <= 0.3) {
+                    noBtn.style.display = 'none';
+                    questionText.innerText = "YES ပဲနှိပ်တော့နော် 😝";
+                } else {
+                    noBtn.style.transform = `scale(${noScale})`;
+                }
+            }
+        }
+
+        // Runaway logic for NO button in Step 2
+        function moveNo() {
+            if (step === 2) {
+                const x = Math.random() * (window.innerWidth - noBtn.offsetWidth - 40);
+                const y = Math.random() * (window.innerHeight - noBtn.offsetHeight - 40);
+                noBtn.classList.add('runaway');
+                noBtn.style.left = x + 'px';
+                noBtn.style.top = y + 'px';
+            }
+        }
+
+        function nextStep() {
+            if (step === 1) {
+                // Moving to Step 2: "အရမ်းလား"
+                step = 2;
+                questionText.innerText = "အရမ်းလား? 🥺";
+                mainGif.src = "https://media.tenor.com/T_6_E0xHId0AAAAi/peach-goma.gif";
+                noBtn.style.display = 'inline-block';
+                noBtn.style.transform = 'scale(1)';
+                noBtn.onmouseover = moveNo;
+                noBtn.onclick = moveNo;
+                noBtn.ontouchstart = moveNo;
+            } 
+            else if (step === 2) {
+                // Moving to Step 3: "ဘယ်လောက်ချစ်လဲ"
+                step = 3;
+                noBtn.style.display = 'none';
+                questionText.innerText = "ဘယ်လောက်ချစ်လဲ? 🥰";
+                mainGif.src = "https://media.tenor.com/U83iV_7j-S0AAAAi/mochi-peach.gif";
+                yesBtn.innerText = "အကြီးကြီးရယ်";
+                
+                // Create second button for Step 3
+                const worldBtn = document.createElement('button');
+                worldBtn.innerText = "ကမ္ဘာလုံးလောက်ကြီးရယ်";
+                worldBtn.style.backgroundColor = "#28a745";
+                worldBtn.style.color = "#ffffff";
+                worldBtn.style.padding = "12px 20px";
+                worldBtn.style.fontSize = "14px";
+                worldBtn.style.borderRadius = "50px";
+                worldBtn.style.border = "none";
+                worldBtn.style.fontWeight = "bold";
+                worldBtn.onclick = finalMessage;
+                yesBtn.onclick = finalMessage;
+                document.getElementById('btnContainer').appendChild(worldBtn);
+            }
+        }
+
+        function finalMessage() {
+            // Final Step
+            questionText.innerText = "အစထဲကချစ်သာသိသားပဲ 🥰❤️";
+            mainGif.src = "https://media.tenor.com/gYf_S_vA84AAAAAi/mochi-mochi-peach-cat-cat.gif";
+            document.getElementById('btnContainer').style.display = 'none';
+            footerText.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
